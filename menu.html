@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domino's Menu</title>
+
+<style>
+/* ===== GLOBAL ===== */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+        linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+        url("https://images.unsplash.com/photo-1513104890138-7c749659a591");
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    color:white;
+}
+
+/* ===== NAVBAR ===== */
+nav{
+    background:white;
+    padding:15px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+nav h2{ color:#e63946; }
+
+nav a{
+    text-decoration:none;
+    margin-left:20px;
+    font-weight:bold;
+    color:#333;
+}
+
+nav a:hover{ color:#e63946; }
+
+.cart-badge{
+    position:relative;
+}
+.cart-count{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    background:#e63946;
+    color:white;
+    border-radius:50%;
+    width:20px;
+    height:20px;
+    font-size:0.7rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ===== PAGE TITLE ===== */
+h1{
+    text-align:center;
+    margin:30px 0 10px;
+    font-size:2.8rem;
+    text-shadow:2px 2px 12px rgba(0,0,0,0.6);
+}
+
+/* ===== SEARCH ===== */
+.search-container{
+    max-width:1200px;
+    margin:20px auto;
+    padding:0 20px;
+}
+
+.search-box{
+    max-width:520px;
+    margin:auto;
+    position:relative;
+}
+
+.search-box input{
+    width:100%;
+    padding:14px 50px 14px 20px;
+    border-radius:30px;
+    border:none;
+    font-size:1rem;
+    outline:none;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+}
+
+.search-icon{
+    position:absolute;
+    right:18px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:1.2rem;
+    color:#666;
+}
+
+/* ===== FEATURED SLIDER ===== */
+.slider-section{
+    max-width:1200px;
+    margin:40px auto;
+    padding:0 20px;
+}
+
+.slider-title{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:2rem;
+}
+
+.slider-container{
+    backdrop-filter:blur(12px);
+    background:rgba(255,255,255,0.12);
+    border-radius:24px;
+    padding:25px;
+}
+
+.slider-track{
+    display:flex;
+    gap:25px;
+}
+
+.slider-card{
+    min-width:260px;
+    background:white;
+    color:#333;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    transition:transform 0.4s;
+}
+
+.slider-card:hover{
+    transform:translateY(-12px);
+}
+
+.slider-card .food-img{
+    height:190px;
+    background-size:cover;
+    background-position:center;
+}
+
+.slider-card .card-content{
+    padding:16px;
+    text-align:center;
+}
+
+/* ===== MENU GRID ===== */
+.menu{
+    max-width:1200px;
+    margin:40px auto 80px;
+    padding:0 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:30px;
+}
+
+/* ===== FOOD CARD ===== */
+.card{
+    background:white;
+    color:#333;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    transition:transform 0.4s, box-shadow 0.4s;
+}
+
+.card:hover{
+    transform:translateY(-15px);
+    box-shadow:0 30px 70px rgba(0,0,0,0.45);
+}
+
+.food-img{
+    height:180px;
+    background-size:cover;
+    background-position:center;
+}
+
+.card-content{
+    padding:18px;
+    text-align:center;
+}
+
+.price{
+    color:#e63946;
+    font-size:1.2rem;
+    font-weight:bold;
+    margin:8px 0;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,#e63946,#ff9f1c);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform 0.3s;
+}
+
+button:hover{
+    transform:scale(1.08);
+}
+
+button.added{
+    background:linear-gradient(45deg,#28a745,#20c997);
+}
+
+/* ===== NO RESULTS ===== */
+.no-results{
+    grid-column:1/-1;
+    background:white;
+    color:#333;
+    padding:50px 20px;
+    border-radius:20px;
+    text-align:center;
+}
+
+/* ===== TOAST ===== */
+.toast{
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    background:white;
+    color:#333;
+    padding:15px 25px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    display:none;
+    gap:10px;
+}
+.toast.show{ display:flex; }
+/* ===== FEATURED SLIDER (FIXED) ===== */
+.slider-section{
+    max-width:1200px;
+    margin:40px auto;
+    padding:0 16px;
+}
+
+.slider-title{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:2rem;
+}
+
+.slider-wrapper{
+    max-width:100%;
+    overflow:hidden; /* 🔴 IMPORTANT */
+}
+
+.slider-container{
+    backdrop-filter:blur(12px);
+    background:rgba(255,255,255,0.12);
+    border-radius:24px;
+    padding:20px;
+    overflow:hidden; /* 🔴 IMPORTANT */
+}
+
+.slider-track{
+    display:flex;
+    gap:20px;
+    width:100%;
+    max-width:100%;
+}
+
+/* Cards auto-fit screen */
+.slider-card{
+    flex:0 0 280px;  /* desktop size */
+    max-width:280px;
+    background:white;
+    color:#333;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    transition:transform 0.4s;
+}
+
+.slider-card:hover{
+    transform:translateY(-10px);
+}
+
+.slider-card .food-img{
+    height:180px;
+    background-size:cover;
+    background-position:center;
+}
+
+.slider-card .card-content{
+    padding:15px;
+    text-align:center;
+}
+
+/* ===== MOBILE FIX ===== */
+@media(max-width:768px){
+    .slider-track{
+        overflow-x:auto;
+        scroll-snap-type:x mandatory;
+        -webkit-overflow-scrolling:touch;
+    }
+
+    .slider-card{
+        flex:0 0 85%;
+        max-width:85%;
+        scroll-snap-align:center;
+    }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2>🍕 Domino's</h2>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="cart.html" class="cart-badge">Cart <span class="cart-count" id="cartCount">0</span></a>
+        <a href="Domino's.html">Logout</a>
+    </div>
+</nav>
+
+<h1>Explore Our Menu</h1>
+
+<!-- Search Box -->
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search for pizzas, drinks, desserts..." onkeyup="filterMenu()">
+        <span class="search-icon">🔍</span>
+    </div>
+</div>
+<div class="slider-wrapper">
+    <div class="slider-container">
+        <div class="slider-track">
+            <!-- slider-card items -->
+        </div>
+    </div>
+</div>
+
+
+<!-- Featured Items Slider (CSS only) -->
+<div class="slider-section">
+    <h2 class="slider-title">🔥 Featured Items</h2>
+    <div class="slider-wrapper">
+        <!-- Radio buttons control which slide is visible -->
+        <input type="radio" name="featured-slider" id="slide1" checked>
+        <input type="radio" name="featured-slider" id="slide2">
+        <input type="radio" name="featured-slider" id="slide3">
+        <input type="radio" name="featured-slider" id="slide4">
+        <input type="radio" name="featured-slider" id="slide5">
+        <input type="radio" name="featured-slider" id="slide6">
+        <input type="radio" name="featured-slider" id="slide7">
+
+        <div class="slider-container">
+            <div class="slider-track">
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/55df982e-3f06-5636-9280-0a37f1eb4bcf/e339264d-b5cb-5ae7-9a03-e1b82b8f2cd6.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Chicken Dominator</h3>
+                        <p class="price">₹319</p>
+                        <button onclick="addToCart('Chicken Dominator', 319, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/55df982e-3f06-5636-9280-0a37f1eb4bcf/e339264d-b5cb-5ae7-9a03-e1b82b8f2cd6.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/fafd4657-b53e-5712-ba55-9ef4edf701ac/d8cf6456-b61c-58c1-8ee0-a17ea0357627.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Farmhouse Pizza</h3>
+                        <p class="price">₹259</p>
+                        <button onclick="addToCart('Farmhouse Pizza', 259, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/fafd4657-b53e-5712-ba55-9ef4edf701ac/d8cf6456-b61c-58c1-8ee0-a17ea0357627.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/622ebd15-98b3-5e6d-b6db-c165b13ecc12/a92ea09e-dc28-5bef-a960-d150baf0dc20.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Indi Tandoori Paneer</h3>
+                        <p class="price">₹305</p>
+                        <button onclick="addToCart('Indi Tandoori Paneer', 305, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/622ebd15-98b3-5e6d-b6db-c165b13ecc12/a92ea09e-dc28-5bef-a960-d150baf0dc20.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/0b472ad0-cfbf-5524-bb21-9c4b45dd8134/37519e42-fbd0-5dfd-86b2-f15b10759462.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Choco Lava Cake</h3>
+                        <p class="price">₹149</p>
+                        <button onclick="addToCart('Choco Lava Cake', 149, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/0b472ad0-cfbf-5524-bb21-9c4b45dd8134/37519e42-fbd0-5dfd-86b2-f15b10759462.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/5057dd0c-52ee-5262-9753-57f9e2c2494e/2672f01b-d34a-5272-b460-f186a9440843.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Veg Extravaganza</h3>
+                        <p class="price">₹299</p>
+                        <button onclick="addToCart('Veg Extravaganza', 299, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/5057dd0c-52ee-5262-9753-57f9e2c2494e/2672f01b-d34a-5272-b460-f186a9440843.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/a478be3d-82d8-5657-a9b8-2906f584aec0/f312e527-0f15-5565-80e5-4ab63e543218.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Margherita</h3>
+                        <p class="price">₹199</p>
+                        <button onclick="addToCart('Margherita', 199, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/a478be3d-82d8-5657-a9b8-2906f584aec0/f312e527-0f15-5565-80e5-4ab63e543218.jpg', this)">ADD</button>
+                    </div>
+                </div>
+                <div class="slider-card">
+                    <div class="food-img" style="background-image:url('https://www.allrecipes.com/thmb/qjBKo6LtXTJFArnpJNPUgrvCYyw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/236990-Chef-John-Barbecue-Chicken-ddmfs-4x3-2856-261a22bfd2154315ba2f0fc4c6f86953.jpg');"></div>
+                    <div class="card-content">
+                        <h3>Chicken Barbeque</h3>
+                        <p class="price">₹329</p>
+                        <button onclick="addToCart('Chicken Barbeque', 329, 'https://www.allrecipes.com/thmb/qjBKo6LtXTJFArnpJNPUgrvCYyw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/236990-Chef-John-Barbecue-Chicken-ddmfs-4x3-2856-261a22bfd2154315ba2f0fc4c6f86953.jpg', this)">ADD</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dots act as slider controls (no JS) -->
+        <div class="slider-dots">
+            <label for="slide1" class="dot"></label>
+            <label for="slide2" class="dot"></label>
+            <label for="slide3" class="dot"></label>
+            <label for="slide4" class="dot"></label>
+            <label for="slide5" class="dot"></label>
+            <label for="slide6" class="dot"></label>
+            <label for="slide7" class="dot"></label>
+        </div>
+    </div>
+    <div class="slider-dots" id="sliderDots"></div>
+</div>
+
+<div class="menu" id="menuContainer">
+    <div class="no-results" id="noResults">
+        <div class="no-results-icon">🔍</div>
+        <h3>No items found</h3>
+        <p>Try searching with different keywords</p>
+    </div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/a478be3d-82d8-5657-a9b8-2906f584aec0/f312e527-0f15-5565-80e5-4ab63e543218.jpg');"></div>
+    <div class="card-content">
+        <h3>Margherita</h3>
+        <p class="price">₹199</p>
+        <button onclick="addToCart('Margherita', 199, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/a478be3d-82d8-5657-a9b8-2906f584aec0/f312e527-0f15-5565-80e5-4ab63e543218.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/fafd4657-b53e-5712-ba55-9ef4edf701ac/d8cf6456-b61c-58c1-8ee0-a17ea0357627.jpg');"></div>
+    <div class="card-content">
+        <h3>Farmhouse Pizza</h3>
+        <p class="price">₹259</p>
+        <button onclick="addToCart('Farmhouse Pizza', 259, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/fafd4657-b53e-5712-ba55-9ef4edf701ac/d8cf6456-b61c-58c1-8ee0-a17ea0357627.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/55df982e-3f06-5636-9280-0a37f1eb4bcf/e339264d-b5cb-5ae7-9a03-e1b82b8f2cd6.jpg');"></div>
+    <div class="card-content">
+        <h3>Chicken Dominator</h3>
+        <p class="price">₹319</p>
+        <button onclick="addToCart('Chicken Dominator', 319, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/55df982e-3f06-5636-9280-0a37f1eb4bcf/e339264d-b5cb-5ae7-9a03-e1b82b8f2cd6.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/31171cf1-0cc0-5c65-b7a0-f77f5c83ed64/7a35d842-a6b3-5510-bb41-5c320470f856.jpg');"></div>
+    <div class="card-content">
+        <h3>French Fries</h3>
+        <p class="price">₹99</p>
+        <button onclick="addToCart('French Fries', 99, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/31171cf1-0cc0-5c65-b7a0-f77f5c83ed64/7a35d842-a6b3-5510-bb41-5c320470f856.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/4302a9ff-dd1c-5d08-9bf7-93496cc1f43e/625e5bf7-b06f-5559-9e48-adb69fe6b6f7.jpg');"></div>
+    <div class="card-content">
+        <h3>Garlic Breadsticks</h3>
+        <p class="price">₹129</p>
+        <button onclick="addToCart('Garlic Breadsticks', 129, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/4302a9ff-dd1c-5d08-9bf7-93496cc1f43e/625e5bf7-b06f-5559-9e48-adb69fe6b6f7.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/48f2f038-91c5-583a-b7d7-db25ca027855/b3f03285-b24c-539c-9835-75c4771b2770.jpg');"></div>
+    <div class="card-content">
+        <h3>Pepsi</h3>
+        <p class="price">₹60</p>
+        <button onclick="addToCart('Pepsi', 60, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/48f2f038-91c5-583a-b7d7-db25ca027855/b3f03285-b24c-539c-9835-75c4771b2770.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f56c1d0e-4ef3-5cb9-896c-3c7258000950/208c8a7f-9d2f-536b-a8fe-2d39181cec54.jpg');"></div>
+    <div class="card-content">
+        <h3>Cold Coffee</h3>
+        <p class="price">₹120</p>
+        <button onclick="addToCart('Cold Coffee', 120, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f56c1d0e-4ef3-5cb9-896c-3c7258000950/208c8a7f-9d2f-536b-a8fe-2d39181cec54.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/0b472ad0-cfbf-5524-bb21-9c4b45dd8134/37519e42-fbd0-5dfd-86b2-f15b10759462.jpg');"></div>
+    <div class="card-content">
+        <h3>Choco Lava Cake</h3>
+        <p class="price">₹149</p>
+        <button onclick="addToCart('Choco Lava Cake', 149, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/0b472ad0-cfbf-5524-bb21-9c4b45dd8134/37519e42-fbd0-5dfd-86b2-f15b10759462.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/8b8ab227-2267-5869-a747-3a466c58a42d/d90543f0-4347-5b4d-b6c3-29a216d572d6.jpg');"></div>
+    <div class="card-content">
+        <h3>Brownie Fantasy</h3>
+        <p class="price">₹169</p>
+        <button onclick="addToCart('Brownie Fantasy', 169, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/8b8ab227-2267-5869-a747-3a466c58a42d/d90543f0-4347-5b4d-b6c3-29a216d572d6.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/622ebd15-98b3-5e6d-b6db-c165b13ecc12/a92ea09e-dc28-5bef-a960-d150baf0dc20.jpg');"></div>
+    <div class="card-content">
+        <h3>Indi Tandoori Paneer</h3>
+        <p class="price">₹305</p>
+        <button onclick="addToCart('Indi Tandoori Paneer', 305, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/622ebd15-98b3-5e6d-b6db-c165b13ecc12/a92ea09e-dc28-5bef-a960-d150baf0dc20.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/5057dd0c-52ee-5262-9753-57f9e2c2494e/2672f01b-d34a-5272-b460-f186a9440843.jpg');"></div>
+    <div class="card-content">
+        <h3>Veg Extravaganza</h3>
+        <p class="price">₹299</p>
+        <button onclick="addToCart('Veg Extravaganza', 299, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/5057dd0c-52ee-5262-9753-57f9e2c2494e/2672f01b-d34a-5272-b460-f186a9440843.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/bb94716e-edc0-5600-9fff-2eadc63433b9/706dcad3-5db4-5ae3-9192-e794636898e2.jpg');"></div>
+    <div class="card-content">
+        <h3>Chocolate Mousse</h3>
+        <p class="price">₹99</p>
+        <button onclick="addToCart('Chocolate Mousse', 99, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/bb94716e-edc0-5600-9fff-2eadc63433b9/706dcad3-5db4-5ae3-9192-e794636898e2.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://images.raasakarts.com/insecure/fit/1000/1000/ce/0/plain/https://rasakart-assets.s3.ap-south-1.amazonaws.com/3fa229/prods/ac0PsHJluLc0SVUwY0QQpgrkoAVfhzrdBPe5YD5b.jpg@webp');"></div>
+    <div class="card-content">
+        <h3>Peppy Paneer</h3>
+        <p class="price">₹239</p>
+        <button onclick="addToCart('Peppy Paneer', 239, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/a478be3d-82d8-5657-a9b8-2906f584aec0/f312e527-0f15-5565-80e5-4ab63e543218.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://reddotgreendot.com/cdn/shop/products/ChickenPepperoni.png?v=1678783253');"></div>
+    <div class="card-content">
+        <h3>Chicken Pepperoni</h3>
+        <p class="price">₹349</p>
+        <button onclick="addToCart('Chicken Pepperoni', 349, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/fafd4657-b53e-5712-ba55-9ef4edf701ac/d8cf6456-b61c-58c1-8ee0-a17ea0357627.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://www.allrecipes.com/thmb/qjBKo6LtXTJFArnpJNPUgrvCYyw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/236990-Chef-John-Barbecue-Chicken-ddmfs-4x3-2856-261a22bfd2154315ba2f0fc4c6f86953.jpg');"></div>
+    <div class="card-content">
+        <h3>Chicken Barbeque</h3>
+        <p class="price">₹329</p>
+        <button onclick="addToCart('Chicken Barbeque', 329, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/55df982e-3f06-5636-9280-0a37f1eb4bcf/e339264d-b5cb-5ae7-9a03-e1b82b8f2cd6.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://b.zmtcdn.com/data/dish_photos/efa/f284fe9684805a866d196b3a8dcc8efa.jpeg');"></div>
+    <div class="card-content">
+        <h3>Cheese Burst Pizza</h3>
+        <p class="price">₹279</p>
+        <button onclick="addToCart('Cheese Burst Pizza', 279, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/31171cf1-0cc0-5c65-b7a0-f77f5c83ed64/7a35d842-a6b3-5510-bb41-5c320470f856.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://www.bigbasket.com/media/uploads/recipe/w-l/633_1.jpg');"></div>
+    <div class="card-content">
+        <h3>Paneer Makhani</h3>
+        <p class="price">₹269</p>
+        <button onclick="addToCart('Paneer Makhani', 269, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/4302a9ff-dd1c-5d08-9bf7-93496cc1f43e/625e5bf7-b06f-5559-9e48-adb69fe6b6f7.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://vps029.manageserver.in/menu/wp-content/uploads/2024/04/Hot-Coffee.png');"></div>
+    <div class="card-content">
+        <h3>Hot Coffee</h3>
+        <p class="price">₹100</p>
+        <button onclick="addToCart('Hot Coffee', 100, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f56c1d0e-4ef3-5cb9-896c-3c7258000950/208c8a7f-9d2f-536b-a8fe-2d39181cec54.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://aartimadan.com/wp-content/uploads/2020/07/White-Sauce-Pasta.jpg');"></div>
+    <div class="card-content">
+        <h3>White Pasta</h3>
+        <p class="price">₹179</p>
+        <button onclick="addToCart('White Pasta', 179, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/0b472ad0-cfbf-5524-bb21-9c4b45dd8134/37519e42-fbd0-5dfd-86b2-f15b10759462.jpg', this)">ADD</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="food-img" style="background-image:url('https://aartimadan.com/wp-content/uploads/2020/09/red-sauce-pasta-blog-4.jpg');"></div>
+    <div class="card-content">
+        <h3>Red Pasta</h3>
+        <p class="price">₹179</p>
+        <button onclick="addToCart('Red Pasta', 179, 'https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/8b8ab227-2267-5869-a747-3a466c58a42d/d90543f0-4347-5b4d-b6c3-29a216d572d6.jpg', this)">ADD</button>
+    </div>
+</div>
+
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <span>✅</span>
+    <span id="toastMessage">Item added to cart!</span>
+</div>
+
+
+</body>
+<footer style="background: #000000; color: white; text-align: center; padding: 90px 90px; margin-top: 80px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <p>&copy; 2025 Domino's Menu. All rights reserved. | Bengaluru, India</p>
+    <p>Order Online: 1800-XXX-XXXX | Follow us on Instagram & YouTube</p>
+    <div style="margin-top: 10px;">
+      <a href="#" style="color: white; margin: 0 10px;">Privacy Policy</a>
+      <a href="#" style="color: white; margin: 0 10px;">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+</html>

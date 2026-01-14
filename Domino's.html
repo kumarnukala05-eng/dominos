@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domino's Login</title>
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, sans-serif;
+    background:
+        linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+        url("https://images.unsplash.com/photo-1513104890138-7c749659a591");
+    background-size:cover;
+}
+
+/* CARD */
+.login-card{
+    width:380px;
+    padding:35px;
+    backdrop-filter:blur(14px);
+    background:rgba(255,255,255,0.15);
+    border-radius:26px;
+    text-align:center;
+    color:white;
+}
+.login-card h2{margin-bottom:20px;}
+.login-card input{
+    width:100%;
+    padding:14px;
+    margin-bottom:16px;
+    border-radius:14px;
+    border:none;
+}
+.login-card button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(45deg,#e63946,#ff9f1c);
+    color:white;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+    <h2>🍕 Domino's Login</h2>
+    <input type="email" placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<script>
+function login(){
+    localStorage.setItem("dominosLoggedIn","true");
+    window.location.href="index.html";
+}
+</script>
+
+</body>
+</html>
